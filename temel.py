@@ -84,10 +84,13 @@ def hesapla(t):
         i = int(ni[0] > ni[4] and ni[0] > 0)
     else:
         i = None
-    if pe is None and pb is None:
+    # Ucuz: sadece F/K 2-10 (2'nin alti supheli). PD/DD sadece bilgi.
+    if cur != "TRY" or not mcap or tni is None:
         u = None
+    elif pe is None:
+        u = 0  # zarar eden hisse
     else:
-        u = int((pe is not None and 0 < pe <= 10) or (pb is not None and pb <= 1))
+        u = int(2 <= pe <= 10)
     f = [k, b, s, i, u]
     kayit = {"f": f, "r": yv(roe), "g": yv(gy), "de": yv(de), "cr": yv(cr),
              "pe": yv(pe, 1), "pb": yv(pb)}
@@ -159,7 +162,7 @@ th:first-child,td:first-child{{text-align:left;font-weight:600}}th{{color:var(--
 <p>Güncelleme: {now.strftime('%d.%m.%Y %H:%M')} · {len(T)} hisse, puanlanan {len(sonuc)}, hata {hata}, gelir verisi bulunan {gelir_var}</p>
 <p>Puan dağılımı: {dag_s}</p>
 <div class=w><table><tr><th>Hisse</th><th>Puan</th><th>Kâr</th><th>Büy</th><th>Sağ</th><th>İyi</th><th>Ucz</th><th>F/K</th><th>PD/DD</th></tr>{satirlar}</table></div>
-<p>Kâr: 4 çeyrek net kâr&gt;0 ve ROE≥%10 · Büy: gelir yıllık ≥%{int(ENF*100)} · Sağ: borç/özkaynak≤1 ve cari≥1 · İyi: son çeyrek net kâr geçen yılın aynı çeyreğinden yüksek · Ucz: F/K 0-10 veya PD/DD≤1 (dolar raporlayanlarda –).</p>
+<p>Kâr: 4 çeyrek net kâr&gt;0 ve ROE≥%10 · Büy: gelir yıllık ≥%{int(ENF*100)} · Sağ: borç/özkaynak≤1 ve cari≥1 · İyi: son çeyrek net kâr geçen yılın aynı çeyreğinden yüksek · Ucz: F/K 2-10 arası (zarar eden ✖, dolar raporlayan –; PD/DD sadece bilgi).</p>
 <p>Yahoo satır adları (ilk hisse): {html.escape(', '.join(ornek_idx or []))}</p>
 </main></body></html>"""
 with open("docs/temel.html", "w", encoding="utf-8") as fh:
